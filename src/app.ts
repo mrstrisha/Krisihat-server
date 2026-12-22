@@ -3,6 +3,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import cropRoutes from "./routes/crop.routes.js";
+import batchRoutes from "./routes/batch.routes.js";
 
 const app = express();
 
@@ -30,5 +31,6 @@ app.get("/api/health", (req, res) => {
 
 // API Routes
 app.use("/api/crops", cropRoutes);
+app.use("/api/batches", batchRoutes);
 
 export default app;
