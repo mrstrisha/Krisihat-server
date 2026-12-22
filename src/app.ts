@@ -4,6 +4,7 @@ import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import cropRoutes from "./routes/crop.routes.js";
 import batchRoutes from "./routes/batch.routes.js";
+import orderRoutes from "./routes/order.routes.js";
 
 const app = express();
 
@@ -32,5 +33,6 @@ app.get("/api/health", (req, res) => {
 // API Routes
 app.use("/api/crops", cropRoutes);
 app.use("/api/batches", batchRoutes);
+app.use("/api/orders", orderRoutes);
 
 export default app;
