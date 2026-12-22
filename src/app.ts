@@ -1,7 +1,8 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
+import cropRoutes from "./routes/crop.routes.js";
 
 const app = express();
 
@@ -26,5 +27,8 @@ app.get("/api/health", (req, res) => {
     message: "KrishiHaat API is running",
   });
 });
+
+// API Routes
+app.use("/api/crops", cropRoutes);
 
 export default app;
