@@ -16,6 +16,7 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const origins = [
   process.env.CLIENT_URL || "http://localhost:3000",
   "https://krishihaat.vercel.app",
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
 ].filter(Boolean);
 
 export const auth = betterAuth({
