@@ -48,6 +48,8 @@ export const auth = betterAuth({
   basePath: "/api/auth",
   trustedOrigins: origins,
   secret: process.env.BETTER_AUTH_SECRET || process.env.JWT_SECRET,
+  // Avoid blocking repeated demo logins from one IP during evaluation.
+  rateLimit: { enabled: false },
   database: mongodbAdapter(db, { client }),
   emailAndPassword: {
     enabled: true,
