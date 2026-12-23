@@ -12,7 +12,7 @@ const connectOnce = () => {
   if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose);
   if (!globalForDb.__krishihaatDbPromise) {
     globalForDb.__krishihaatDbPromise = mongoose.connect(uri).catch((err) => {
-      globalForDb.__krishihaatDbPromise = undefined;
+      delete globalForDb.__krishihaatDbPromise;
       throw err;
     });
   }
