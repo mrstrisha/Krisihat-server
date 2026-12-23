@@ -7,8 +7,32 @@ if (!mongoUri) {
   throw new Error("MONGODB_URI is missing in .env");
 }
 
-const client = new MongoClient(mongoUri);
+// Reuse one connection across warm serverless invocations with short selection
+// timeouts so a slow Atlas handshake cannot outlive the function execution.
+const globalForAuth = globalThis as typeof globalThis & {
+  __krishihaatAuthClient?: MongoClient;
+  __krishihaatAuthConnect?: Promise<MongoClient>;
+};
+
+const client = globalForAuth.__krishihaatAuthClient ?? new MongoClient(mongoUri, {
+  serverSelectionTimeoutMS: 6000,
+  connectTimeoutMS: 6000,
+  socketTimeoutMS: 10000,
+  maxPoolSize: 5,
+  maxIdleTimeMS: 30000,
+});
+globalForAuth.__krishihaatAuthClient = client;
 const db = client.db();
+
+export const ensureAuthDb = (): Promise<MongoClient> => {
+  if (!globalForAuth.__krishihaatAuthConnect) {
+    globalForAuth.__krishihaatAuthConnect = client.connect().catch((err) => {
+      delete globalForAuth.__krishihaatAuthConnect;
+      throw err;
+    });
+  }
+  return globalForAuth.__krishihaatAuthConnect;
+};
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
