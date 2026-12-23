@@ -13,16 +13,29 @@ const db = client.db();
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
+const origins = [
+  process.env.CLIENT_URL || "http://localhost:3000",
+  "https://krishihaat.vercel.app",
+].filter(Boolean);
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`,
   basePath: "/api/auth",
-  trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
+  trustedOrigins: origins,
   secret: process.env.BETTER_AUTH_SECRET || process.env.JWT_SECRET,
-  database: mongodbAdapter(db, {
-    client,
-  }),
+  database: mongodbAdapter(db, { client }),
   emailAndPassword: {
     enabled: true,
+  },
+  user: {
+    additionalFields: {
+      role: { type: "string", defaultValue: "user", required: false },
+      phone: { type: "string", required: false },
+      district: { type: "string", required: false },
+      address: { type: "string", required: false },
+      farmName: { type: "string", required: false },
+      isVerified: { type: "boolean", defaultValue: false, required: false },
+    },
   },
   socialProviders:
     googleClientId && googleClientSecret
