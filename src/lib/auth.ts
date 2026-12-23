@@ -37,6 +37,20 @@ export const auth = betterAuth({
       isVerified: { type: "boolean", defaultValue: false, required: false },
     },
   },
+  // Never allow self-registered admin or pre-verified operator accounts.
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({
+          data: {
+            ...user,
+            role: user.role === "operator" ? "operator" : "user",
+            isVerified: false,
+          },
+        }),
+      },
+    },
+  },
   socialProviders:
     googleClientId && googleClientSecret
       ? {
