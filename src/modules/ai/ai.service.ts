@@ -11,36 +11,46 @@ const getApiKey = () => {
   return key;
 };
 
+const DEFAULT_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+
+const getModels = () =>
+  process.env.GEMINI_MODEL
+    ? [process.env.GEMINI_MODEL, ...DEFAULT_MODELS]
+    : DEFAULT_MODELS;
+
 const callGemini = async (prompt: string) => {
   const key = getApiKey();
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: 700 },
-      }),
-    }
-  );
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.6, maxOutputTokens: 700 },
+  });
 
-  if (!response.ok) {
-    throw Object.assign(
-      new Error(
-        response.status === 429
-          ? "AI free-tier limit reached. Please try again later."
-          : "AI service is temporarily unavailable."
-      ),
-      { status: response.status === 429 ? 429 : 502 }
+  let lastStatus = 502;
+  for (const model of getModels()) {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      { method: "POST", headers: { "Content-Type": "application/json" }, body }
     );
+
+    if (response.ok) {
+      const json: any = await response.json();
+      const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("");
+      if (text) return text;
+      lastStatus = 502;
+      continue;
+    }
+    lastStatus = response.status === 429 ? 429 : 502;
   }
 
-  const json: any = await response.json();
-  const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("");
-  if (!text) throw Object.assign(new Error("AI returned an empty answer"), { status: 502 });
-  return text;
+  throw Object.assign(
+    new Error(
+      lastStatus === 429
+        ? "AI free-tier limit reached. Please try again later."
+        : "AI service is temporarily unavailable."
+    ),
+    { status: lastStatus }
+  );
 };
 
 export const askAssistant = async (message: string) => {
