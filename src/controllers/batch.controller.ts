@@ -3,10 +3,7 @@ import * as batchService from "../services/batch.service.js";
 
 export const getBatches = async (req: Request, res: Response) => {
   try {
-    const onlyOpen = req.query.open === "true";
-    const batches = onlyOpen
-      ? await batchService.getOpenBatches()
-      : await batchService.getAllBatches();
+    const batches = await batchService.getAllBatches(req.query);
     res.status(200).json({ success: true, data: batches });
   } catch (error) {
     res.status(500).json({ success: false, message: "Failed to get batches" });

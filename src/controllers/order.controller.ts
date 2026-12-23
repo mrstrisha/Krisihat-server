@@ -3,7 +3,7 @@ import * as orderService from "../services/order.service.js";
 
 export const getOrders = async (req: Request, res: Response) => {
   try {
-    const orders = await orderService.getAllOrders();
+    const orders = await orderService.getAllOrders(req.query);
     res.status(200).json({ success: true, data: orders });
   } catch (error) {
     res.status(500).json({ success: false, message: "Failed to get orders" });

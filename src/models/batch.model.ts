@@ -3,6 +3,7 @@
 const batchSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
+    crop: { type: mongoose.Schema.Types.ObjectId, ref: "Crop" },
     cropName: { type: String, required: true, trim: true },
     category: { type: String, required: true, trim: true },
     description: { type: String, default: "" },
@@ -15,7 +16,8 @@ const batchSchema = new mongoose.Schema(
     minOrderKg: { type: Number, default: 1 },
     deliveryCharge: { type: Number, default: 0 },
     farmName: { type: String, default: "" },
-    operatorName: { type: String, default: "" },
+    operatorName: { type: String, default: "Demo Operator" },
+    operatorEmail: { type: String, default: "operator@krishihaat.com" },
     status: {
       type: String,
       enum: ["open", "dispatched", "delivered", "cancelled"],
@@ -26,5 +28,4 @@ const batchSchema = new mongoose.Schema(
 );
 
 const Batch = mongoose.model("Batch", batchSchema);
-
 export default Batch;

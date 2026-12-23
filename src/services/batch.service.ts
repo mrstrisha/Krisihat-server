@@ -1,35 +1,48 @@
-﻿import Batch from "../models/batch.model.js";
+import Batch from "../models/batch.model.js";
 
-export const getAllBatches = async () => {
-  const batches = await Batch.find().sort({ createdAt: -1 });
-  return batches;
+export const getAllBatches = async (query: any = {}) => {
+  const filter: any = {};
+  if (query.status) filter.status = query.status;
+  if (query.category) filter.category = query.category;
+  if (query.district) filter.district = query.district;
+  if (query.crop) filter.cropName = new RegExp(query.crop, "i");
+  if (query.search) {
+    filter.$or = [
+      { title: new RegExp(query.search, "i") },
+      { cropName: new RegExp(query.search, "i") },
+      { district: new RegExp(query.search, "i") },
+      { farmName: new RegExp(query.search, "i") },
+    ];
+  }
+  const sortMap: any = {
+    newest: { createdAt: -1 },
+    harvest: { harvestDate: 1 },
+    priceLow: { pricePerKg: 1 },
+    priceHigh: { pricePerKg: -1 },
+  };
+  const sort = sortMap[query.sort as string] || { createdAt: -1 };
+  return Batch.find(filter).sort(sort);
 };
 
 export const getOpenBatches = async () => {
-  const batches = await Batch.find({ status: "open" }).sort({ harvestDate: 1 });
-  return batches;
+  return Batch.find({ status: "open" }).sort({ harvestDate: 1 });
 };
 
 export const getBatchById = async (id: string) => {
-  const batch = await Batch.findById(id);
-  return batch;
+  return Batch.findById(id);
 };
 
 export const createBatch = async (data: any) => {
-  // availableKg starts same as totalKg
-  const batch = await Batch.create({
+  return Batch.create({
     ...data,
     availableKg: data.availableKg ?? data.totalKg,
   });
-  return batch;
 };
 
 export const updateBatch = async (id: string, data: any) => {
-  const batch = await Batch.findByIdAndUpdate(id, data, { new: true });
-  return batch;
+  return Batch.findByIdAndUpdate(id, data, { new: true });
 };
 
 export const deleteBatch = async (id: string) => {
-  const batch = await Batch.findByIdAndDelete(id);
-  return batch;
+  return Batch.findByIdAndDelete(id);
 };

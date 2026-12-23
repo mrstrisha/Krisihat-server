@@ -3,8 +3,8 @@
 const orderSchema = new mongoose.Schema(
   {
     batch: { type: mongoose.Schema.Types.ObjectId, ref: "Batch", required: true },
-    buyerName: { type: String, default: "" },
-    buyerEmail: { type: String, default: "" },
+    buyerName: { type: String, default: "Demo Buyer" },
+    buyerEmail: { type: String, default: "buyer@krishihaat.com" },
     phone: { type: String, required: true },
     district: { type: String, required: true },
     address: { type: String, required: true },
@@ -19,7 +19,7 @@ const orderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ["unpaid", "paid", "failed"],
+      enum: ["unpaid", "paid", "failed", "cancelled"],
       default: "unpaid",
     },
     tranId: { type: String, default: "" },
@@ -28,5 +28,4 @@ const orderSchema = new mongoose.Schema(
 );
 
 const Order = mongoose.model("Order", orderSchema);
-
 export default Order;
