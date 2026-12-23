@@ -50,6 +50,14 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || process.env.JWT_SECRET,
   // Avoid blocking repeated demo logins from one IP during evaluation.
   rateLimit: { enabled: false },
+  // *.vercel.app is on the public suffix list, so separate Vercel projects are
+  // cross-site: session cookies must be SameSite=None; Secure in production.
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  },
   database: mongodbAdapter(db, { client }),
   emailAndPassword: {
     enabled: true,
